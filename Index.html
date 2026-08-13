@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบบันทึกการบ้านและงานที่ต้องทำ (To-Do List)</title>
+    <!-- นำเข้า Google Font สวยๆ -->
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- นำเข้าไฟล์ CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- ส่วนหัวของเว็บและปุ่มเปลี่ยนโหมด -->
+        <header>
+            <h1>📝 ระบบบันทึกการบ้านและงานที่ต้องทำ</h1>
+            <button id="theme-toggle" class="btn-theme">🌙 โหมดมืด</button>
+        </header>
+
+        <!-- หน้ารายงานสถิติ (Dashboard) -->
+        <section class="dashboard">
+            <h2>📊 รายงานภาพรวม (Dashboard)</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>งานทั้งหมด</h3>
+                    <p id="stat-total">0</p>
+                </div>
+                <div class="stat-card yellow">
+                    <h3>ยังไม่เสร็จ / กำลังทำ</h3>
+                    <p id="stat-pending">0</p>
+                </div>
+                <div class="stat-card green">
+                    <h3>เสร็จแล้ว</h3>
+                    <p id="stat-completed">0</p>
+                </div>
+                <div class="stat-card red">
+                    <h3>ด่วน! ส่งภายใน 3 วัน</h3>
+                    <p id="stat-urgent">0</p>
+                </div>
+            </div>
+            <!-- ส่วนแสดงจำนวนงานแยกตามรายวิชา -->
+            <div class="subject-stats">
+                <h3>จำนวนงานแยกตามวิชา:</h3>
+                <div id="subject-list" class="tag-group">ไม่มีข้อมูล</div>
+            </div>
+        </section>
+
+        <!-- ฟอร์มเพิ่ม/แก้ไขข้อมูลงาน -->
+        <section class="form-section">
+            <h2 id="form-title">➕ เพิ่มรายการงานใหม่</h2>
+            <form id="todo-form">
+                <!-- ตัวซ่อน ID สำหรับกรณีกดแก้ไข -->
+                <input type="hidden" id="task-id">
+
+                <div class="form-group">
+                    <label for="task-title">ชื่องาน / ชื่องานที่ได้รับมอบหมาย *</label>
+                    <input type="text" id="task-title" required placeholder="เช่น รายงานเรื่องภาวะโลกร้อน">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="task-subject">รายวิชา *</label>
+                        <input type="text" id="task-subject" required placeholder="เช่น วิทยาศาสตร์, คณิตศาสตร์">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="task-due-date">วันที่กำหนดส่ง *</label>
+                        <input type="date" id="task-due-date" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="task-priority">ระดับความสำคัญ *</label>
+                        <select id="task-priority">
+                            <option value="ต่ำ">ต่ำ 🟢</option>
+                            <option value="ปานกลาง" selected>ปานกลาง 🟡</option>
+                            <option value="สูง">สูง 🔴</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" id="btn-submit" class="btn btn-primary">บันทึกงาน</button>
+                    <button type="button" id="btn-cancel" class="btn btn-secondary" style="display: none;">ยกเลิกแก้ไข</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- ส่วนค้นหาและกรองข้อมูล -->
+        <section class="filter-section">
+            <h2>🔍 ค้นหาและกรองข้อมูล</h2>
+            <div class="filter-grid">
+                <input type="text" id="search-input" placeholder="พิมพ์ชื่องานเพื่อค้นหา...">
+                
+                <select id="filter-subject">
+                    <option value="ทั้งหมด">ทุกรายวิชา</option>
+                </select>
+
+                <select id="filter-status">
+                    <option value="ทั้งหมด">ทุกสถานะ</option>
+                    <option value="ยังไม่ทำ">ยังไม่ทำ</option>
+                    <option value="กำลังทำ">กำลังทำ</option>
+                    <option value="เสร็จแล้ว">เสร็จแล้ว</option>
+                </select>
+
+                <select id="filter-priority">
+                    <option value="ทั้งหมด">ทุกระดับความสำคัญ</option>
+                    <option value="สูง">สูง 🔴</option>
+                    <option value="ปานกลาง">ปานกลาง 🟡</option>
+                    <option value="ต่ำ">ต่ำ 🟢</option>
+                </select>
+            </div>
+        </section>
+
+        <!-- ส่วนแสดงรายการงาน -->
+        <section class="list-section">
+            <div class="list-header">
+                <h2>📋 รายการงานที่ต้องทำ (เรียงตามวันส่งก่อน-หลัง)</h2>
+                <button id="btn-clear-completed" class="btn btn-danger">🗑️ ลบงานที่เสร็จแล้วทั้งหมด</button>
+            </div>
+            
+            <div id="todo-container" class="todo-grid">
+                <!-- รายการงานจะถูกวาดด้วย JavaScript มาวางตรงนี้ -->
+            </div>
+        </section>
+    </div>
+
+    <!-- นำเข้าไฟล์ JavaScript -->
+    <script src="app.js"></script>
+</body>
+</html>
